@@ -1,0 +1,713 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #F0D080;
+    --gold-pale: #FDF6E3;
+    --deep: #1A1208;
+    --warm: #6B4C1E;
+    --cream: #FEFAF3;
+    --muted: #9A8B72;
+    --success: #3D7A5A;
+    --border: #EDE3D0;
+    --card-bg: #FFFFFF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--deep);
+    min-height: 100vh;
+  }
+
+  .dashboard { max-width: 720px; margin: 0 auto; padding: 0 0 3rem; }
+
+  .header {
+    background: var(--deep);
+    padding: 2rem 1.5rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+
+  .group-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #FFFFFF;
+    line-height: 1.2;
+    max-width: 260px;
+    cursor: default;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .group-sub {
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin-top: 4px;
+    font-weight: 400;
+  }
+
+  .refresh-btn {
+    background: rgba(201,168,76,0.15);
+    border: 0.5px solid rgba(201,168,76,0.4);
+    color: var(--gold);
+    font-size: 11px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: .06em;
+    transition: background .2s;
+  }
+  .refresh-btn:hover { background: rgba(201,168,76,0.25); }
+  .refresh-btn:disabled { opacity: .4; cursor: default; }
+
+  .group-progress {
+    background: rgba(255,255,255,0.06);
+    border: 0.5px solid rgba(201,168,76,0.2);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+  }
+
+  .gp-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+
+  .gp-label { font-size: 12px; color: rgba(255,255,255,0.5); letter-spacing:.04em; }
+  .gp-amount { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 700; color: #fff; }
+  .gp-target { font-size: 12px; color: rgba(255,255,255,0.4); }
+
+  .progress-track {
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .progress-fill-bar {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--gold-light) 100%);
+    transition: width 1.2s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+
+  .gp-stats { display: flex; gap: 1.5rem; }
+  .gp-stat { font-size: 11px; color: rgba(255,255,255,0.4); }
+  .gp-stat span { color: var(--gold); font-weight: 500; }
+
+  .cycle-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: .75rem 1.5rem;
+    background: var(--gold-pale);
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .cycle-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+  .cycle-text { font-size: 12px; color: var(--warm); letter-spacing:.03em; }
+  .cycle-text strong { font-weight: 500; }
+
+  .members-section { padding: 1.25rem 1rem 0; }
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+    margin-bottom: 1rem;
+    padding: 0 .25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .last-updated { font-size: 10px; color: var(--muted); font-weight: 400; letter-spacing: 0; }
+
+  .members-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 12px;
+  }
+
+  .member-card {
+    background: var(--card-bg);
+    border: 0.5px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem 1rem 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    transition: transform .2s, box-shadow .2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .member-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(26,18,8,0.08);
+  }
+
+  .member-card.complete::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  }
+
+  .ring-wrap { position: relative; width: 80px; height: 80px; }
+
+  .ring-svg { width: 80px; height: 80px; transform: rotate(-90deg); }
+  .ring-track { fill: none; stroke: var(--border); stroke-width: 5; }
+  .ring-fill {
+    fill: none;
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 201;
+    stroke-dashoffset: 201;
+    transition: stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1), stroke .4s;
+  }
+
+  .ring-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+
+  .ring-pct { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 700; color: var(--deep); line-height: 1; }
+  .ring-kes { font-size: 9px; color: var(--muted); letter-spacing: .04em; }
+
+  .member-name { font-family: 'Cormorant Garamond', serif; font-size: 16px; font-weight: 600; color: var(--deep); text-align: center; line-height: 1.2; }
+
+  .member-months { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+  .month-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); transition: background .3s; }
+  .month-dot.filled { background: var(--gold); }
+  .month-dot.partial { background: var(--gold-light); }
+
+  .member-status { font-size: 10px; padding: 3px 10px; border-radius: 20px; font-weight: 500; letter-spacing: .04em; }
+  .status-complete { background: #EAF5EE; color: var(--success); }
+  .status-partial { background: #FDF6E3; color: var(--warm); }
+  .status-empty { background: #F5F0EA; color: var(--muted); }
+
+  .loading-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .loading-spinner {
+    width: 28px; height: 28px;
+    border: 2px solid var(--border);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+    margin: 0 auto 12px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error-state {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--warm);
+    font-size: 13px;
+    background: #FFF8F0;
+    border-radius: 12px;
+    margin: 1rem;
+    border: 0.5px solid var(--border);
+  }
+
+  /* ADMIN */
+  .admin-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,18,8,0.6);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .admin-overlay.open { display: flex; }
+
+  .admin-panel {
+    background: #fff;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 400px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 1.5rem;
+  }
+
+  .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+  .admin-title { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 700; color: var(--deep); }
+  .close-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--muted); line-height: 1; padding: 4px; }
+
+  .admin-section { margin-bottom: 1.25rem; }
+  .admin-section-title { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin-bottom: .75rem; }
+
+  .field-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .field-row { display: flex; gap: 8px; }
+
+  .field-row input, .field-row select,
+  .field-group input, .field-group select {
+    flex: 1;
+    padding: 8px 10px;
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--deep);
+    background: var(--cream);
+    outline: none;
+  }
+  .field-row input:focus, .field-group input:focus, .field-group select:focus { border-color: var(--gold); }
+
+  .btn-gold {
+    background: var(--deep); color: var(--gold); border: none;
+    padding: 9px 18px; border-radius: 8px; font-size: 13px;
+    font-family: 'DM Sans', sans-serif; font-weight: 500; cursor: pointer;
+    width: 100%; letter-spacing: .04em; transition: opacity .2s;
+  }
+  .btn-gold:hover { opacity: .85; }
+
+  .btn-outline {
+    background: transparent; color: var(--warm);
+    border: 0.5px solid var(--border); padding: 9px 18px;
+    border-radius: 8px; font-size: 13px; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; width: 100%; margin-top: 6px;
+  }
+
+  .pin-screen { text-align: center; padding: .5rem 0; }
+  .pin-label { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .pin-input {
+    width: 100%; padding: 10px; border: 0.5px solid var(--border);
+    border-radius: 8px; font-size: 22px; text-align: center;
+    letter-spacing: .4em; font-family: 'DM Sans', sans-serif;
+    margin-bottom: 10px; outline: none; background: var(--cream);
+  }
+  .pin-input:focus { border-color: var(--gold); }
+  .pin-error { font-size: 12px; color: #c0392b; margin-top: 6px; display: none; }
+
+  .payment-log { max-height: 160px; overflow-y: auto; border: 0.5px solid var(--border); border-radius: 8px; background: var(--cream); }
+  .log-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-bottom: 0.5px solid var(--border); font-size: 12px; }
+  .log-row:last-child { border-bottom: none; }
+  .log-name { color: var(--deep); font-weight: 500; }
+  .log-amt { color: var(--gold); font-weight: 500; }
+  .log-date { color: var(--muted); font-size: 11px; }
+
+  .divider { height: 0.5px; background: var(--border); margin: 1rem 0; }
+
+  .toast {
+    position: fixed; bottom: 1.5rem; left: 50%;
+    transform: translateX(-50%) translateY(60px);
+    background: var(--deep); color: var(--gold);
+    padding: 10px 20px; border-radius: 20px; font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    transition: transform .3s cubic-bezier(.4,0,.2,1);
+    z-index: 200; white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .tap-hint {
+    position: fixed; top: 1rem; left: 50%;
+    transform: translateX(-50%);
+    background: rgba(201,168,76,0.95);
+    color: var(--deep); font-size: 11px; padding: 6px 14px;
+    border-radius: 20px; z-index: 50; opacity: 0;
+    transition: opacity .3s; pointer-events: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .tap-hint.show { opacity: 1; }
+</style>
+
+<div class="dashboard">
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="group-name" id="group-name-tap">Heart of Worship<br>Young Adults</div>
+        <div class="group-sub">Contribution Tracker · 2026 Cycle</div>
+      </div>
+      <button class="refresh-btn" id="refresh-btn" onclick="loadData()">Refresh</button>
+    </div>
+    <div class="group-progress">
+      <div class="gp-row">
+        <div class="gp-label">Total collected</div>
+        <div>
+          <span class="gp-amount" id="total-collected">KES —</span>
+          <span class="gp-target"> / <span id="total-target">—</span></span>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill-bar" id="group-bar"></div>
+      </div>
+      <div class="gp-stats">
+        <div class="gp-stat"><span id="paid-count">—</span> fully paid</div>
+        <div class="gp-stat"><span id="partial-count">—</span> partial</div>
+        <div class="gp-stat"><span id="zero-count">—</span> not started</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cycle-bar">
+    <div class="cycle-dot"></div>
+    <div class="cycle-text">Target: <strong>KES 200/month × 8 months = KES 1,600 per member</strong></div>
+  </div>
+
+  <div class="members-section">
+    <div class="section-label">
+      Member progress
+      <span class="last-updated" id="last-updated"></span>
+    </div>
+    <div id="members-grid">
+      <div class="loading-state">
+        <div class="loading-spinner"></div>
+        Loading live data...
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div class="admin-overlay" id="admin-overlay" onclick="overlayClick(event)">
+  <div class="admin-panel" id="admin-panel">
+    <div id="pin-screen">
+      <div class="admin-header">
+        <div class="admin-title">Admin Access</div>
+        <button class="close-btn" onclick="closeAdmin()">×</button>
+      </div>
+      <div class="pin-screen">
+        <div class="pin-label">Enter your PIN</div>
+        <input type="password" class="pin-input" id="pin-input" maxlength="4" placeholder="····" oninput="checkPin(this.value)">
+        <div class="pin-error" id="pin-error">Incorrect PIN. Try again.</div>
+      </div>
+    </div>
+
+    <div id="admin-content" style="display:none">
+      <div class="admin-header">
+        <div class="admin-title">Admin Panel</div>
+        <button class="close-btn" onclick="closeAdmin()">×</button>
+      </div>
+
+      <div class="admin-section">
+        <div class="admin-section-title">Record prior / manual payment</div>
+        <div class="field-group">
+          <select id="admin-member"><option value="">Select member...</option></select>
+          <div class="field-row">
+            <input type="number" id="admin-amount" placeholder="Amount (KES)" min="0">
+            <input type="text" id="admin-date" placeholder="DD/MM/YYYY">
+          </div>
+          <input type="text" id="admin-ref" placeholder="Reference / note (optional)">
+        </div>
+        <button class="btn-gold" onclick="submitManualPayment()">Record payment</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="admin-section">
+        <div class="admin-section-title">Add new member</div>
+        <div class="field-row" style="margin-bottom:8px">
+          <input type="text" id="new-name" placeholder="Full name">
+        </div>
+        <button class="btn-gold" onclick="addNewMember()">Add member</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="admin-section">
+        <div class="admin-section-title">Recent payments</div>
+        <div class="payment-log" id="payment-log">
+          <div style="padding:10px;font-size:12px;color:var(--muted);text-align:center">Loading...</div>
+        </div>
+      </div>
+
+      <button class="btn-outline" onclick="closeAdmin()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="tap-hint" id="tap-hint">Triple tap detected</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbxYZ9cJZSerM_TbQswE9cmEohVrZ__MLyfmcEce3OGnhegrwdN3OL2q7jeR0tb7CTK1/exec';
+const CYCLE_TARGET = 1600;
+const MONTHLY = 200;
+const TOTAL_MONTHS = 8;
+const ADMIN_PIN = '1234';
+
+// Prior payments to seed on first load if Sheet members tab is empty
+const PRIOR = [
+  { name: 'Melchizedek', amount: 210 },
+  { name: 'Ishara',      amount: 500 },
+  { name: 'Siobi',       amount: 200 },
+  { name: 'Cecilia',     amount: 200 },
+  { name: 'Wainaina',    amount: 200 },
+];
+
+let liveMembers = [];
+let livePayments = [];
+
+// ── FETCH LIVE DATA ──────────────────────────────────────────
+async function loadData() {
+  const btn = document.getElementById('refresh-btn');
+  btn.disabled = true;
+  btn.textContent = '...';
+
+  try {
+    const res = await fetch(SHEET_URL + '?t=' + Date.now());
+    const data = await res.json();
+
+    liveMembers = data.members || [];
+    livePayments = data.payments || [];
+
+    // If Sheet is empty, fall back to prior data so dashboard isn't blank
+    if (liveMembers.length === 0) {
+      liveMembers = PRIOR.map((p, i) => ({
+        name: p.name, total: p.amount, count: 1,
+        months: Math.floor(p.amount / MONTHLY),
+        lastDate: '—', lastRef: 'Prior', status: 'Partial'
+      }));
+    }
+
+    renderDashboard();
+    document.getElementById('last-updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+    renderAdminSelect();
+    renderLog();
+
+  } catch (err) {
+    document.getElementById('members-grid').innerHTML = `
+      <div class="error-state">
+        Could not load live data.<br>
+        <span style="font-size:11px;color:var(--muted)">Check your connection and try refreshing.</span>
+      </div>`;
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Refresh';
+}
+
+// ── RENDER DASHBOARD ─────────────────────────────────────────
+function renderDashboard() {
+  const grid = document.getElementById('members-grid');
+  grid.innerHTML = '';
+
+  let totalCollected = 0;
+  let paidCount = 0, partialCount = 0, zeroCount = 0;
+  const totalTarget = liveMembers.length * CYCLE_TARGET;
+
+  liveMembers.forEach((m, i) => {
+    const paid = parseFloat(m.total) || 0;
+    const p = Math.min(100, Math.round((paid / CYCLE_TARGET) * 100));
+    const months = Math.min(TOTAL_MONTHS, Math.floor(paid / MONTHLY));
+    const isComplete = paid >= CYCLE_TARGET;
+    const isPartial = paid > 0 && paid < CYCLE_TARGET;
+
+    totalCollected += paid;
+    if (isComplete) paidCount++;
+    else if (isPartial) partialCount++;
+    else zeroCount++;
+
+    const circumference = 201;
+    const offset = circumference - (circumference * p / 100);
+    const color = isComplete ? '#C9A84C' : isPartial ? '#E8B84B' : '#D9CFC0';
+
+    const statusClass = isComplete ? 'status-complete' : isPartial ? 'status-partial' : 'status-empty';
+    const statusText = isComplete ? 'Complete' : isPartial ? `KES ${paid.toLocaleString()} paid` : 'Not started';
+
+    let dotsHTML = '';
+    for (let d = 0; d < TOTAL_MONTHS; d++) {
+      const cls = d < months ? 'filled' : (d === months && paid % MONTHLY > 0 ? 'partial' : '');
+      dotsHTML += `<div class="month-dot ${cls}"></div>`;
+    }
+
+    const card = document.createElement('div');
+    card.className = `member-card${isComplete ? ' complete' : ''}`;
+    card.innerHTML = `
+      <div class="ring-wrap">
+        <svg class="ring-svg" viewBox="0 0 80 80">
+          <circle class="ring-track" cx="40" cy="40" r="32"/>
+          <circle class="ring-fill" cx="40" cy="40" r="32"
+            style="stroke:${color};stroke-dashoffset:${circumference}"
+            data-offset="${offset}"/>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-pct">${p}%</div>
+          <div class="ring-kes">${paid > 0 ? paid.toLocaleString() : '—'}</div>
+        </div>
+      </div>
+      <div class="member-name">${m.name}</div>
+      <div class="member-months">${dotsHTML}</div>
+      <div class="member-status ${statusClass}">${statusText}</div>
+    `;
+    grid.appendChild(card);
+
+    setTimeout(() => {
+      const fill = card.querySelector('.ring-fill');
+      if (fill) fill.style.strokeDashoffset = offset;
+    }, 120 + i * 80);
+  });
+
+  const gpct = totalTarget > 0 ? Math.round((totalCollected / totalTarget) * 100) : 0;
+  document.getElementById('total-collected').textContent = 'KES ' + totalCollected.toLocaleString();
+  document.getElementById('total-target').textContent = 'KES ' + totalTarget.toLocaleString();
+  document.getElementById('group-bar').style.width = gpct + '%';
+  document.getElementById('paid-count').textContent = paidCount;
+  document.getElementById('partial-count').textContent = partialCount;
+  document.getElementById('zero-count').textContent = zeroCount;
+}
+
+// ── ADMIN ────────────────────────────────────────────────────
+function renderAdminSelect() {
+  const sel = document.getElementById('admin-member');
+  sel.innerHTML = '<option value="">Select member...</option>' +
+    liveMembers.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+}
+
+function renderLog() {
+  const log = document.getElementById('payment-log');
+  if (!livePayments.length) {
+    log.innerHTML = '<div style="padding:10px;font-size:12px;color:var(--muted);text-align:center">No payments yet</div>';
+    return;
+  }
+  log.innerHTML = [...livePayments].reverse().slice(0, 20).map(p =>
+    `<div class="log-row">
+      <div>
+        <div class="log-name">${p.name || '—'}</div>
+        <div class="log-date">${p.date || ''} · ${p.ref || '—'}</div>
+      </div>
+      <div class="log-amt">+${parseFloat(p.amount || 0).toLocaleString()}</div>
+    </div>`
+  ).join('');
+}
+
+async function submitManualPayment() {
+  const name = document.getElementById('admin-member').value;
+  const amt = parseFloat(document.getElementById('admin-amount').value);
+  const date = document.getElementById('admin-date').value || new Date().toLocaleDateString('en-GB');
+  const ref = document.getElementById('admin-ref').value.trim() || 'Manual';
+  if (!name || !amt || amt <= 0) { showToast('Select member and enter amount'); return; }
+
+  const fakeSMS = `Dear ADMIN, you have received Ksh. ${amt} from ${name} for 1123521 on ${date} at 00:00:00. MPESA Ref. ${ref}..`;
+
+  try {
+    showToast('Recording...');
+    await fetch(SHEET_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'sms=' + encodeURIComponent(fakeSMS),
+      mode: 'no-cors'
+    });
+    document.getElementById('admin-amount').value = '';
+    document.getElementById('admin-ref').value = '';
+    document.getElementById('admin-member').value = '';
+    showToast('Recorded — refreshing...');
+    setTimeout(loadData, 2000);
+  } catch (e) {
+    showToast('Error — check connection');
+  }
+}
+
+function addNewMember() {
+  const name = document.getElementById('new-name').value.trim();
+  if (!name) { showToast('Enter a name'); return; }
+  if (liveMembers.find(m => m.name.toLowerCase() === name.toLowerCase())) {
+    showToast('Member already exists'); return;
+  }
+  liveMembers.push({ name, total: 0, count: 0, months: 0, lastDate: '—', lastRef: '—', status: 'Not started' });
+  document.getElementById('new-name').value = '';
+  renderDashboard();
+  renderAdminSelect();
+  showToast(name + ' added');
+}
+
+// ── SECRET TRIPLE TAP ────────────────────────────────────────
+let tapCount = 0;
+let tapTimer = null;
+
+document.getElementById('group-name-tap').addEventListener('click', () => {
+  tapCount++;
+  clearTimeout(tapTimer);
+  if (tapCount === 3) {
+    tapCount = 0;
+    openAdmin();
+  } else {
+    tapTimer = setTimeout(() => { tapCount = 0; }, 600);
+  }
+});
+
+function openAdmin() {
+  document.getElementById('pin-screen').style.display = '';
+  document.getElementById('admin-content').style.display = 'none';
+  document.getElementById('pin-input').value = '';
+  document.getElementById('pin-error').style.display = 'none';
+  document.getElementById('admin-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('pin-input').focus(), 100);
+}
+
+function closeAdmin() {
+  document.getElementById('admin-overlay').classList.remove('open');
+}
+
+function overlayClick(e) {
+  if (e.target === document.getElementById('admin-overlay')) closeAdmin();
+}
+
+function checkPin(val) {
+  if (val.length === 4) {
+    if (val === ADMIN_PIN) {
+      document.getElementById('pin-screen').style.display = 'none';
+      document.getElementById('admin-content').style.display = '';
+      renderAdminSelect();
+      renderLog();
+    } else {
+      document.getElementById('pin-error').style.display = 'block';
+      document.getElementById('pin-input').value = '';
+    }
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+loadData();
+</script>
